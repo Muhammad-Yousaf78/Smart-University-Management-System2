@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart University Management System</title>
+  <style>
+:root{
+  --bg:#f4f6fb; --surface:#fff; --text:#1c2333; --muted:#6a7389; --line:#e3e7f0;
+  --primary:#4f46e5; --primary-d:#4338ca; --accent:#0ea5a4; --danger:#dc2626; --ok:#15803d;
+  --hl:#fde68a; --hl-text:#78350f; --shadow:0 1px 3px rgba(20,30,60,.08),0 6px 18px rgba(20,30,60,.05);
+  --sidebar:#161b33; --sidebar-text:#c9cfe8; --node:#eef0ff; --node-line:#b9bffc;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1220;--surface:#181c30;--text:#e8ebf7;--muted:#98a1bd;--line:#2a3050;
+    --primary:#818cf8;--primary-d:#6366f1;--hl:#854d0e;--hl-text:#fef3c7;--node:#23284a;--node-line:#4a52a8;
+    --shadow:0 1px 3px rgba(0,0,0,.4);--ok:#4ade80;--sidebar:#0b0e1c}
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh}
+h1,h2,h3{margin:0}
+h2{font-size:1.05rem;margin-bottom:.8rem}
+h3{font-size:.9rem;margin:1.1rem 0 .5rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+small.muted,.muted{color:var(--muted)} .small{font-size:.85rem}
+.sidebar{width:240px;background:var(--sidebar);color:var(--sidebar-text);display:flex;flex-direction:column;padding:18px 12px;position:sticky;top:0;height:100vh;flex-shrink:0}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 18px}
+.brand .logo{font-size:1.7rem}
+.brand strong{display:block;color:#fff} .brand small{font-size:.75rem;opacity:.7}
+nav{display:flex;flex-direction:column;gap:4px}
+nav button{all:unset;cursor:pointer;padding:10px 12px;border-radius:10px;font-size:.95rem}
+nav button:hover{background:rgba(255,255,255,.07)}
+nav button.active{background:var(--primary);color:#fff}
+nav button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.side-foot{margin-top:auto;font-size:.75rem;opacity:.55;padding:8px}
+main{flex:1;min-width:0;padding:0 28px 40px}
+.topbar{display:flex;align-items:center;gap:12px;padding:22px 0 18px;position:relative}
+.topbar h1{font-size:1.5rem}
+.icon-btn{display:none;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:8px;font-size:1.2rem;padding:4px 10px;cursor:pointer}
+.view{display:none;animation:fade .25s ease} .view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);margin-bottom:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px} .grid2.wide-left{grid-template-columns:1.6fr 1fr}
+.grid2>.card{margin-bottom:0} .view>.card{margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px}
+.stat{margin:0!important} .stat span{color:var(--muted);font-size:.85rem;display:block}
+.stat b{font-size:1.6rem;display:block;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.addForm{display:grid;gap:12px}
+label{display:grid;gap:4px;font-size:.85rem;color:var(--muted);font-weight:600}
+label.inl{display:flex;align-items:center;gap:8px}
+input,select{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);min-width:0}
+.btn{font:inherit;font-weight:600;padding:9px 16px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;transition:.15s}
+.btn:hover{border-color:var(--primary)} .btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)} .btn.primary:hover{background:var(--primary-d)}
+.btn.danger{color:var(--danger);border-color:var(--danger)} .btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-row,.inline{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.inline input{flex:1;min-width:120px}
+.chips{display:flex;flex-wrap:wrap;gap:6px} .chip{background:var(--node);border:1px solid var(--node-line);border-radius:99px;padding:2px 10px;font-size:.8rem}
+.table-wrap{overflow-x:auto;max-height:480px;overflow-y:auto}
+table{width:100%;border-collapse:collapse} th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);position:sticky;top:0;background:var(--surface)}
+.del{background:none;border:none;color:var(--danger);cursor:pointer;font-size:1rem;border-radius:6px;padding:2px 8px} .del:hover{background:rgba(220,38,38,.1)}
+.empty{color:var(--muted);padding:16px 4px;font-style:italic}
+.result{min-height:1.4em;margin:6px 0 4px;font-weight:600} .result.ok{color:var(--ok)} .result.bad{color:var(--danger)}
+.result .trail{display:block;font-weight:400;color:var(--muted);font-size:.88rem;margin-top:3px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:240px;padding:14px 4px 0;overflow-x:auto}
+.bar{flex:1 0 46px;max-width:90px;background:var(--primary);border-radius:7px 7px 0 0;position:relative;transition:height .25s,background .2s;min-height:22px;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;color:#fff;font-size:.72rem;padding-top:4px}
+.bar.cmp{background:#f59e0b} .bar.done{background:var(--accent)}
+.bar span{overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap;padding:0 3px}
+.ll{display:flex;align-items:center;gap:0;overflow-x:auto;padding:10px 2px 14px;min-height:80px}
+.ll .tag{font-size:.75rem;font-weight:700;color:var(--muted);padding:0 8px;white-space:nowrap}
+.ll .arrow{color:var(--primary);font-size:1.3rem;padding:0 6px;white-space:nowrap}
+.node{flex:0 0 auto;border:2px solid var(--node-line);background:var(--node);border-radius:10px;padding:6px 12px;text-align:center;min-width:110px}
+.node b{display:block;font-size:.9rem} .node small{color:var(--muted)} .node em{font-style:normal;display:block;font-size:.8rem}
+.trav{margin:.5rem 0 0;font-size:.9rem;word-break:break-word}
+.stackbox{display:flex;flex-direction:column;gap:6px;max-height:420px;overflow-y:auto}
+.stackbox .item{background:var(--node);border:1px solid var(--node-line);border-radius:8px;padding:8px 12px}
+.stackbox .item:first-child{border-left:5px solid var(--primary);font-weight:600}
+.stackbox .item small{display:block;color:var(--muted)}
+.queuebox{display:flex;flex-wrap:wrap;gap:8px}
+.queuebox .q{background:var(--node);border:1px solid var(--node-line);border-radius:10px;padding:8px 12px}
+.queuebox .q:first-child{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.queuebox .q small{display:block;color:var(--muted)}
+.svgwrap{overflow:auto;border:1px dashed var(--line);border-radius:10px;margin-top:10px;background:var(--bg)}
+svg text{fill:var(--text);font:600 12px system-ui,sans-serif}
+svg .edge{stroke:var(--node-line);stroke-width:2}
+svg .vn circle{fill:var(--node);stroke:var(--node-line);stroke-width:2;transition:fill .2s}
+svg .vn.hl circle{fill:#f59e0b;stroke:#b45309} svg .vn.found circle{fill:var(--accent);stroke:var(--accent)} svg .vn.hl text:not(.sub),svg .vn.found text:not(.sub){fill:#fff}
+svg .vn text.sub{font-weight:400;font-size:11px;fill:var(--muted)}
+.podium{list-style:none;padding:0;margin:0;display:grid;gap:10px;counter-reset:p}
+.podium li{counter-increment:p;display:flex;align-items:center;gap:12px;background:var(--node);border:1px solid var(--node-line);border-radius:10px;padding:10px 14px}
+.podium li::before{content:counter(p);background:var(--primary);color:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-weight:700;flex-shrink:0}
+.podium li span{margin-left:auto;font-weight:700}
+.heaparr{display:flex;flex-wrap:wrap;gap:6px}
+.heaparr div{border:1px solid var(--node-line);background:var(--node);border-radius:8px;padding:6px 10px;text-align:center;font-size:.85rem}
+.heaparr div small{display:block;color:var(--muted);font-size:.7rem}
+.toast{position:fixed;right:20px;top:20px;padding:10px 16px;border-radius:10px;background:var(--text);color:var(--bg);opacity:0;pointer-events:none;transform:translateY(-8px);transition:.25s;z-index:50;max-width:80vw}
+.toast.show{opacity:1;transform:none} .toast.err{background:var(--danger);color:#fff}
+@media (max-width:900px){
+  .stats{grid-template-columns:repeat(2,1fr)} .grid2,.grid2.wide-left{grid-template-columns:1fr}
+  .sidebar{position:fixed;z-index:40;transform:translateX(-100%);transition:.25s} .sidebar.open{transform:none}
+  .icon-btn{display:block} main{padding:0 16px 40px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#gSvg{display:block;width:100%;max-width:620px;height:auto;margin:0 auto}
+
+</style>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="logo">🎓</span>
+      <div><strong>Smart University</strong><small>Data Structures Project</small></div>
+    </div>
+    <nav id="nav">
+      <button data-view="dashboard" class="active">📊 Dashboard</button>
+      <button data-view="students">👩‍🎓 Students</button>
+      <button data-view="algos">🔎 Search &amp; Sort</button>
+      <button data-view="lists">🔗 Linked Lists</button>
+      <button data-view="stackqueue">📚 Stack &amp; Queue</button>
+      <button data-view="tree">🌳 BST</button>
+      <button data-view="heap">⛰️ Heap (Top 3)</button>
+      <button data-view="graph">🕸️ Course Graph</button>
+    </nav>
+    <div class="side-foot">DSA-Project-70182262</div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <button id="menuBtn" class="icon-btn" aria-label="Menu">☰</button>
+      <h1 id="pageTitle">Dashboard</h1>
+      <div id="toast" class="toast" role="status"></div>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section class="view active" id="view-dashboard">
+      <div class="stats">
+        <div class="card stat"><span>Total students</span><b id="stTotal">0</b></div>
+        <div class="card stat"><span>Average marks</span><b id="stAvg">–</b></div>
+        <div class="card stat"><span>Top student</span><b id="stTop">–</b></div>
+        <div class="card stat"><span>Waiting admissions</span><b id="stQueue">0</b></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h2>Add a student</h2>
+          <form class="addForm" autocomplete="off">
+            <label>ID <input name="id" type="number" min="1" required placeholder="e.g. 101"></label>
+            <label>Name <input name="name" type="text" required maxlength="60" placeholder="Full name"></label>
+            <label>Marks (0-100) <input name="marks" type="number" min="0" max="100" step="0.1" required placeholder="e.g. 85.5"></label>
+            <button class="btn primary" type="submit">Add student</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Quick actions</h2>
+          <p class="muted">Every student is saved in this browser and fed into all the data structures below.</p>
+          <div class="btn-row">
+            <button class="btn" id="btnDemo">Load demo data</button>
+            <button class="btn danger" id="btnReset">Clear all data</button>
+          </div>
+          <h3>Structures used</h3>
+          <div class="chips">
+            <span class="chip">Array</span><span class="chip">Singly LL</span><span class="chip">Doubly LL</span>
+            <span class="chip">Circular LL</span><span class="chip">Stack</span><span class="chip">Queue</span>
+            <span class="chip">BST</span><span class="chip">Max-Heap</span><span class="chip">Graph</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDENTS -->
+    <section class="view" id="view-students">
+      <div class="grid2 wide-left">
+        <div class="card">
+          <h2>Student records <small class="muted">(array, insertion order)</small></h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Name</th><th>Marks</th><th></th></tr></thead>
+              <tbody id="studentRows"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Add a student</h2>
+          <form class="addForm" autocomplete="off">
+            <label>ID <input name="id" type="number" min="1" required></label>
+            <label>Name <input name="name" type="text" required maxlength="60"></label>
+            <label>Marks (0-100) <input name="marks" type="number" min="0" max="100" step="0.1" required></label>
+            <button class="btn primary" type="submit">Add student</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEARCH & SORT -->
+    <section class="view" id="view-algos">
+      <div class="grid2">
+        <div class="card">
+          <h2>Linear search <small class="muted">O(n)</small></h2>
+          <div class="inline"><input type="number" id="linId" placeholder="Student ID"><button class="btn primary" id="btnLin">Search</button></div>
+          <div class="result" id="linOut"></div>
+        </div>
+        <div class="card">
+          <h2>Binary search <small class="muted">O(log n)</small></h2>
+          <div class="inline"><input type="number" id="binId" placeholder="Student ID"><button class="btn primary" id="btnBin">Search</button></div>
+          <p class="muted small">Works on a sorted <em>copy</em> of the array, so your original order is never changed.</p>
+          <div class="result" id="binOut"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Bubble sort by marks <small class="muted">O(n²), highest first</small></h2>
+        <div class="btn-row"><button class="btn primary" id="btnSort">▶ Animate sort</button>
+          <span class="muted" id="sortInfo"></span></div>
+        <div class="bars" id="bars"></div>
+      </div>
+    </section>
+
+    <!-- LINKED LISTS -->
+    <section class="view" id="view-lists">
+      <div class="card"><h2>Singly linked list</h2><div class="ll" id="llSingly"></div></div>
+      <div class="card"><h2>Doubly linked list <small class="muted">(forward &amp; backward traversal)</small></h2>
+        <div class="ll" id="llDoubly"></div>
+        <p class="trav"><b>Forward:</b> <span id="fwd"></span></p>
+        <p class="trav"><b>Backward:</b> <span id="bwd"></span></p>
+      </div>
+      <div class="card"><h2>Circular linked list</h2><div class="ll" id="llCircular"></div></div>
+    </section>
+
+    <!-- STACK & QUEUE -->
+    <section class="view" id="view-stackqueue">
+      <div class="grid2">
+        <div class="card">
+          <h2>Activity stack <small class="muted">LIFO</small></h2>
+          <div class="btn-row"><button class="btn" id="btnPop">Pop latest</button></div>
+          <div class="stackbox" id="stackBox"></div>
+        </div>
+        <div class="card">
+          <h2>Admission queue <small class="muted">FIFO</small></h2>
+          <div class="btn-row"><button class="btn" id="btnDequeue">Dequeue next</button></div>
+          <div class="queuebox" id="queueBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BST -->
+    <section class="view" id="view-tree">
+      <div class="card">
+        <h2>Binary search tree <small class="muted">keyed by student ID</small></h2>
+        <div class="inline"><input type="number" id="bstId" placeholder="Student ID"><button class="btn primary" id="btnBst">Search in BST</button></div>
+        <div class="result" id="bstOut"></div>
+        <div class="svgwrap"><svg id="bstSvg" role="img" aria-label="Binary search tree"></svg></div>
+        <p class="trav"><b>Inorder (ascending IDs):</b> <span id="inorderOut"></span></p>
+      </div>
+    </section>
+
+    <!-- HEAP -->
+    <section class="view" id="view-heap">
+      <div class="grid2">
+        <div class="card"><h2>Top 3 students <small class="muted">extract-max × 3</small></h2><ol class="podium" id="topList"></ol></div>
+        <div class="card"><h2>Max-heap array</h2><p class="muted small">Parent of index i is at (i-1)/2. The largest mark is always at index 0.</p><div class="heaparr" id="heapArr"></div></div>
+      </div>
+    </section>
+
+    <!-- GRAPH -->
+    <section class="view" id="view-graph">
+      <div class="card">
+        <h2>Course graph <small class="muted">undirected, related courses</small></h2>
+        <div class="inline">
+          <label class="inl">Start from <select id="gStart"></select></label>
+          <button class="btn primary" id="btnBfs">BFS</button>
+          <button class="btn primary" id="btnDfs">DFS</button>
+        </div>
+        <div class="result" id="gOut"></div>
+        <div class="svgwrap"><svg id="gSvg" viewBox="0 0 560 360" role="img" aria-label="Course graph"></svg></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+/* Data structures for the Smart University Management System.
+   Pure JavaScript, no DOM: usable in the browser and in Node (see demo/demo_structures.js). */
+(function (root) {
+  "use strict";
+
+  /* ---------- Singly linked list (with tail pointer: O(1) append) ---------- */
+  class SinglyLinkedList {
+    constructor() { this.head = null; this.tail = null; this.size = 0; }
+    add(data) {
+      const n = { data, next: null };
+      if (!this.head) this.head = this.tail = n; else { this.tail.next = n; this.tail = n; }
+      this.size++;
+    }
+    toArray() { const out = []; for (let c = this.head; c; c = c.next) out.push(c.data); return out; }
+  }
+
+  /* ---------- Doubly linked list ---------- */
+  class DoublyLinkedList {
+    constructor() { this.head = null; this.tail = null; this.size = 0; }
+    add(data) {
+      const n = { data, next: null, prev: this.tail };
+      if (!this.head) this.head = n; else this.tail.next = n;
+      this.tail = n; this.size++;
+    }
+    forward() { const o = []; for (let c = this.head; c; c = c.next) o.push(c.data); return o; }
+    backward() { const o = []; for (let c = this.tail; c; c = c.prev) o.push(c.data); return o; }
+  }
+
+  /* ---------- Circular linked list ---------- */
+  class CircularLinkedList {
+    constructor() { this.head = null; this.tail = null; this.size = 0; }
+    add(data) {
+      const n = { data, next: null };
+      if (!this.head) { this.head = this.tail = n; n.next = n; }
+      else { n.next = this.head; this.tail.next = n; this.tail = n; }
+      this.size++;
+    }
+    toArray() {
+      const o = []; if (!this.head) return o;
+      let c = this.head; do { o.push(c.data); c = c.next; } while (c !== this.head);
+      return o;
+    }
+  }
+
+  /* ---------- Binary search tree (duplicate IDs ignored) ---------- */
+  class BST {
+    constructor() { this.root = null; this.size = 0; }
+    insert(data) {
+      const n = { data, left: null, right: null };
+      if (!this.root) { this.root = n; this.size++; return true; }
+      let c = this.root;
+      for (;;) {
+        if (data.id === c.data.id) return false;
+        const side = data.id < c.data.id ? "left" : "right";
+        if (!c[side]) { c[side] = n; this.size++; return true; }
+        c = c[side];
+      }
+    }
+    /* returns { node, path } where path lists IDs visited */
+    search(id) {
+      const path = []; let c = this.root;
+      while (c) {
+        path.push(c.data.id);
+        if (id === c.data.id) return { node: c, path };
+        c = id < c.data.id ? c.left : c.right;
+      }
+      return { node: null, path };
+    }
+    inorder() {
+      const o = [];
+      (function walk(n) { if (!n) return; walk(n.left); o.push(n.data); walk(n.right); })(this.root);
+      return o;
+    }
+  }
+
+  /* ---------- Stack (LIFO) & Queue (FIFO) ---------- */
+  class Stack {
+    constructor() { this.items = []; }
+    push(x) { this.items.push(x); }
+    pop() { return this.items.pop(); }
+    peek() { return this.items[this.items.length - 1]; }
+    get size() { return this.items.length; }
+    topFirst() { return [...this.items].reverse(); }
+  }
+  class Queue {
+    constructor() { this.items = []; this.h = 0; }
+    enqueue(x) { this.items.push(x); }
+    dequeue() { return this.h < this.items.length ? this.items[this.h++] : undefined; }
+    get size() { return this.items.length - this.h; }
+    toArray() { return this.items.slice(this.h); }
+  }
+
+  /* ---------- Max-heap (priority queue) keyed by marks ---------- */
+  class MaxHeap {
+    constructor() { this.a = []; }
+    push(x) {
+      const a = this.a; a.push(x); let i = a.length - 1;
+      while (i > 0) {
+        const p = (i - 1) >> 1;
+        if (a[p].marks >= a[i].marks) break;
+        [a[p], a[i]] = [a[i], a[p]]; i = p;
+      }
+    }
+    pop() {
+      const a = this.a; if (!a.length) return undefined;
+      const top = a[0], last = a.pop();
+      if (a.length) {
+        a[0] = last; let i = 0;
+        for (;;) {
+          let l = 2 * i + 1, r = l + 1, m = i;
+          if (l < a.length && a[l].marks > a[m].marks) m = l;
+          if (r < a.length && a[r].marks > a[m].marks) m = r;
+          if (m === i) break;
+          [a[m], a[i]] = [a[i], a[m]]; i = m;
+        }
+      }
+      return top;
+    }
+    topK(k) {                      // non-destructive
+      const copy = new MaxHeap(); copy.a = this.a.map(x => x);
+      const out = []; while (out.length < k && copy.a.length) out.push(copy.pop());
+      return out;
+    }
+  }
+
+  /* ---------- Graph (adjacency list built from edges) ---------- */
+  class Graph {
+    constructor(n) { this.n = n; this.adj = Array.from({ length: n }, () => []); }
+    link(a, b) {
+      if (!this.adj[a].includes(b)) this.adj[a].push(b);
+      if (!this.adj[b].includes(a)) this.adj[b].push(a);
+      this.adj.forEach(l => l.sort((x, y) => x - y));
+    }
+    bfs(start) {
+      if (start < 0 || start >= this.n) return [];
+      const seen = new Array(this.n).fill(false), order = [], q = [start]; seen[start] = true;
+      while (q.length) {
+        const v = q.shift(); order.push(v);
+        for (const w of this.adj[v]) if (!seen[w]) { seen[w] = true; q.push(w); }
+      }
+      return order;
+    }
+    dfs(start) {
+      if (start < 0 || start >= this.n) return [];
+      const seen = new Array(this.n).fill(false), order = [];
+      const go = v => { seen[v] = true; order.push(v); for (const w of this.adj[v]) if (!seen[w]) go(w); };
+      go(start); return order;
+    }
+  }
+
+  /* ---------- Searching & sorting ---------- */
+  function linearSearch(arr, id) {
+    for (let i = 0; i < arr.length; i++) if (arr[i].id === id) return { index: i, steps: i + 1 };
+    return { index: -1, steps: arr.length };
+  }
+  function binarySearch(sortedArr, id) {
+    let lo = 0, hi = sortedArr.length - 1, steps = 0; const trail = [];
+    while (lo <= hi) {
+      const mid = lo + ((hi - lo) >> 1); steps++; trail.push(sortedArr[mid].id);
+      if (sortedArr[mid].id === id) return { index: mid, steps, trail };
+      if (sortedArr[mid].id < id) lo = mid + 1; else hi = mid - 1;
+    }
+    return { index: -1, steps, trail };
+  }
+  /* returns snapshots so the UI can animate: {arr, a, b, swapped} */
+  function bubbleSortSteps(input) {
+    const arr = input.map(x => x), frames = [];
+    for (let i = 0; i < arr.length - 1; i++) {
+      let swapped = false;
+      for (let j = 0; j < arr.length - i - 1; j++) {
+        if (arr[j].marks < arr[j + 1].marks) { [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]]; swapped = true; }
+        frames.push({ arr: arr.map(x => x), a: j, b: j + 1, sortedFrom: arr.length - i });
+      }
+      if (!swapped) break;
+    }
+    return { sorted: arr, frames };
+  }
+
+  const api = { SinglyLinkedList, DoublyLinkedList, CircularLinkedList, BST, Stack, Queue, MaxHeap, Graph,
+                linearSearch, binarySearch, bubbleSortSteps };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.DS = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+  <script>
+/* Smart University Management System - UI logic.
+   Data lives in SQLite (via /api); structures come from structures.js. */
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = n => (Math.round(n * 10) / 10).toString();
+
+const state = { students: [], admissions: [], activity: [], courses: [], links: [] };
+let animating = false;
+
+/* ---------- API helper ----------
+   Standalone build: replaces backend/server.py + SQLite with an in-browser
+   implementation of the same endpoints. Data is saved in localStorage. */
+const api = (() => {
+  const KEY = "smart-university-db";
+  const COURSES = ["Programming", "DSA", "Database", "Operating Systems", "AI"].map((name, id) => ({ id, name }));
+  const LINKS = [[0,1],[0,2],[1,2],[1,3],[2,4],[3,4]].map(([a, b]) => ({ a, b }));
+  let db = { students: [], admissions: [], activity: [], nextActivityId: 1 };
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && Array.isArray(s.students) && Array.isArray(s.admissions) && Array.isArray(s.activity)) db = s;
+  } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
+  const fail = m => { throw new Error(m); };
+  const log = message => db.activity.unshift({ id: db.nextActivityId++, message,
+    created_at: new Date().toISOString().slice(0, 19).replace("T", " ") });
+  function add(body) {
+    const id = Number(body.id), marks = Number(body.marks);
+    if (!Number.isSafeInteger(id) || String(body.id).trim() === "" || String(body.marks).trim() === "" || Number.isNaN(marks))
+      fail("ID must be a whole number and marks a number.");
+    const name = String(body.name || "").trim();
+    if (id <= 0) fail("ID must be a positive number.");
+    if (!name) fail("Name is required.");
+    if (!(marks >= 0 && marks <= 100)) fail("Marks must be between 0 and 100.");
+    if (db.students.some(s => s.id === id)) fail("This ID already exists.");
+    db.students.push({ id, name, marks }); db.admissions.push(id); log("Added student: " + name);
+    return { ok: true };
+  }
+  const find = id => db.students.find(s => s.id === id);
+  function route(path, method, body) {
+    switch (method + " " + path) {
+      case "GET /api/students": return db.students;
+      case "GET /api/admissions": return db.admissions.map(id => ({ id, name: find(id).name }));
+      case "GET /api/activity": return db.activity;
+      case "GET /api/courses": return { courses: COURSES, links: LINKS };
+      case "POST /api/students": return add(body);
+      case "POST /api/admissions/serve": {
+        if (!db.admissions.length) fail("Admission queue is empty.");
+        const { id, name } = find(db.admissions.shift()); log("Admission processed: " + name);
+        return { ok: true, served: { id, name } };
+      }
+      case "POST /api/activity/undo":
+        if (!db.activity.length) fail("Activity stack is empty.");
+        return { ok: true, popped: db.activity.shift().message };
+      case "POST /api/demo": {
+        let added = 0;
+        [[105,"Bilal Ahmed",72],[102,"Zainab Ali",81],[108,"Omar Farooq",91],
+         [101,"Ayesha Khan",88.5],[103,"Hira Malik",95],[110,"Usman Tariq",64.5]].forEach(([id, name, marks]) => {
+          if (!find(id)) { add({ id, name, marks }); added++; }
+        });
+        return { ok: true, added };
+      }
+      case "POST /api/reset":
+        Object.assign(db, { students: [], admissions: [], activity: [] }); return { ok: true };
+    }
+    const m = method === "DELETE" && path.match(/^\/api\/students\/(\d+)$/);
+    if (!m) fail("Unknown endpoint.");
+    const s = find(+m[1]); if (!s) fail("Student not found.");
+    db.students = db.students.filter(x => x !== s);
+    db.admissions = db.admissions.filter(id => id !== s.id);
+    log("Removed student: " + s.name);
+    return { ok: true };
+  }
+  return async (path, method = "GET", body) => {
+    const r = route(path, method, body);
+    if (method !== "GET") save();
+    return JSON.parse(JSON.stringify(r));
+  };
+})();
+let toastTimer;
+function toast(msg, isErr) {
+  const t = $("#toast"); t.textContent = msg; t.className = "toast show" + (isErr ? " err" : "");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+async function act(fn, okMsg) {
+  try { const r = await fn(); if (okMsg) toast(typeof okMsg === "function" ? okMsg(r) : okMsg); await refresh(); return r; }
+  catch (e) { toast(e.message, true); }
+}
+
+/* ---------- Load + render ---------- */
+async function refresh() {
+  const [students, admissions, activity, graph] = await Promise.all(
+    ["/api/students", "/api/admissions", "/api/activity", "/api/courses"].map(p => api(p)));
+  Object.assign(state, { students, admissions, activity, courses: graph.courses, links: graph.links });
+  renderAll();
+}
+function renderAll() {
+  renderDashboard(); renderStudents(); renderLists(); renderStackQueue(); renderTree(); renderHeap(); renderGraphControls();
+  $("#bars").innerHTML = ""; $("#sortInfo").textContent = ""; drawBars(state.students, -1, -1, 0);
+}
+const emptyMsg = t => `<div class="empty">${t}</div>`;
+const nodeHtml = s => `<div class="node"><b>${esc(s.id)}</b><em>${esc(s.name)}</em><small>${fmt(s.marks)} marks</small></div>`;
+
+function renderDashboard() {
+  const s = state.students;
+  $("#stTotal").textContent = s.length;
+  $("#stAvg").textContent = s.length ? fmt(s.reduce((a, x) => a + x.marks, 0) / s.length) : "–";
+  const top = s.length ? s.reduce((m, x) => x.marks > m.marks ? x : m) : null;
+  $("#stTop").textContent = top ? top.name : "–";
+  $("#stQueue").textContent = state.admissions.length;
+}
+function renderStudents() {
+  const body = $("#studentRows");
+  if (!state.students.length) { body.innerHTML = `<tr><td colspan="4" class="empty">No students yet. Add one or load the demo data.</td></tr>`; return; }
+  body.innerHTML = state.students.map(s => `<tr><td>${esc(s.id)}</td><td>${esc(s.name)}</td><td>${fmt(s.marks)}</td>
+    <td><button class="del" data-del="${esc(s.id)}" title="Delete" aria-label="Delete ${esc(s.name)}">✕</button></td></tr>`).join("");
+}
+function renderLists() {
+  const sl = new DS.SinglyLinkedList(), dl = new DS.DoublyLinkedList(), cl = new DS.CircularLinkedList();
+  state.students.forEach(s => { sl.add(s); dl.add(s); cl.add(s); });
+  const none = emptyMsg("List is empty.");
+  const A = '<span class="arrow">→</span>', B = '<span class="arrow">⇄</span>';
+  $("#llSingly").innerHTML = sl.size ? `<span class="tag">HEAD</span>${A}` + sl.toArray().map(s => nodeHtml(s) + A).join("") + `<span class="tag">NULL</span>` : none;
+  $("#llDoubly").innerHTML = dl.size ? `<span class="tag">NULL</span>${B}` + dl.forward().map(s => nodeHtml(s) + B).join("") + `<span class="tag">NULL</span>` : none;
+  $("#fwd").textContent = dl.size ? dl.forward().map(s => s.id).join(" → ") : "–";
+  $("#bwd").textContent = dl.size ? dl.backward().map(s => s.id).join(" → ") : "–";
+  $("#llCircular").innerHTML = cl.size ? `<span class="tag">HEAD</span>${A}` + cl.toArray().map(s => nodeHtml(s) + A).join("") + `<span class="tag">↺ back to HEAD</span>` : none;
+}
+function renderStackQueue() {
+  const st = new DS.Stack(); [...state.activity].reverse().forEach(a => st.push(a));
+  $("#stackBox").innerHTML = st.size ? st.topFirst().map((a, i) => `<div class="item">${i === 0 ? "▲ TOP · " : ""}${esc(a.message)}<small>${esc(a.created_at)}</small></div>`).join("") : emptyMsg("Activity stack is empty.");
+  const q = new DS.Queue(); state.admissions.forEach(a => q.enqueue(a));
+  $("#queueBox").innerHTML = q.size ? q.toArray().map((a, i) => `<div class="q">${i === 0 ? "FRONT · " : ""}${esc(a.id)}<small>${esc(a.name)}</small></div>`).join("") : emptyMsg("Admission queue is empty.");
+  $("#btnPop").disabled = !st.size; $("#btnDequeue").disabled = !q.size;
+}
+
+/* ---------- BST drawing ---------- */
+let bst = new DS.BST();
+function renderTree(highlight = [], found = null) {
+  bst = new DS.BST(); state.students.forEach(s => bst.insert(s));
+  const svg = $("#bstSvg");
+  if (!bst.root) { svg.setAttribute("viewBox", "0 0 300 60"); svg.innerHTML = `<text x="16" y="34">BST is empty.</text>`; $("#inorderOut").textContent = "–"; return; }
+  let idx = 0, maxD = 0; const pos = new Map();
+  (function lay(n, d) { if (!n) return; lay(n.left, d + 1); pos.set(n, { x: idx++, d }); maxD = Math.max(maxD, d); lay(n.right, d + 1); })(bst.root, 0);
+  const W = Math.max(300, idx * 78 + 40), H = (maxD + 1) * 86 + 30;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.width = W + "px"; svg.style.height = H + "px";
+  let edges = "", nodes = "";
+  pos.forEach((p, n) => {
+    const x = 40 + p.x * 78, y = 40 + p.d * 86;
+    [n.left, n.right].forEach(c => { if (c) { const q = pos.get(c); edges += `<line class="edge" x1="${x}" y1="${y}" x2="${40 + q.x * 78}" y2="${40 + q.d * 86}"/>`; } });
+  });
+  pos.forEach((p, n) => {
+    const x = 40 + p.x * 78, y = 40 + p.d * 86, id = n.data.id;
+    const cls = id === found ? "found" : highlight.includes(id) ? "hl" : "";
+    nodes += `<g class="vn ${cls}"><circle cx="${x}" cy="${y}" r="26"/><text x="${x}" y="${y + 4}" text-anchor="middle">${esc(id)}</text><text class="sub" x="${x}" y="${y + 42}" text-anchor="middle">${esc(n.data.name.split(" ")[0])}</text></g>`;
+  });
+  svg.innerHTML = edges + nodes;
+  $("#inorderOut").textContent = bst.inorder().map(s => s.id).join(", ");
+}
+
+/* ---------- Heap ---------- */
+function renderHeap() {
+  const h = new DS.MaxHeap(); state.students.forEach(s => h.push(s));
+  const top = h.topK(3);
+  $("#topList").innerHTML = top.length ? top.map(s => `<li>${esc(s.name)} <small class="muted">ID ${esc(s.id)}</small><span>${fmt(s.marks)}</span></li>`).join("") : emptyMsg("No students available.");
+  $("#heapArr").innerHTML = h.a.length ? h.a.map((s, i) => `<div><small>[${i}]</small>${fmt(s.marks)}</div>`).join("") : emptyMsg("Heap is empty.");
+}
+
+/* ---------- Graph ---------- */
+function renderGraphControls() {
+  const sel = $("#gStart"), prev = sel.value;
+  sel.innerHTML = state.courses.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join("");
+  if (prev) sel.value = prev;
+  drawGraph([]);
+}
+function drawGraph(visited, current = -1) {
+  const n = state.courses.length, cx = 280, cy = 180, R = 135, svg = $("#gSvg");
+  const P = i => { const a = -Math.PI / 2 + (2 * Math.PI * i) / n; return [cx + R * Math.cos(a), cy + R * Math.sin(a)]; };
+  let out = state.links.map(l => { const [x1, y1] = P(l.a), [x2, y2] = P(l.b); return `<line class="edge" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }).join("");
+  out += state.courses.map(c => {
+    const [x, y] = P(c.id), k = visited.indexOf(c.id), cls = c.id === current ? "found" : k >= 0 ? "hl" : "";
+    return `<g class="vn ${cls}"><circle cx="${x}" cy="${y}" r="32"/><text x="${x}" y="${y - 2}" text-anchor="middle">${k >= 0 ? "#" + (k + 1) : ""}</text>
+      <text class="sub" x="${x}" y="${y + 52}" text-anchor="middle">${esc(c.name)}</text></g>`;
+  }).join("");
+  svg.innerHTML = out;
+}
+async function runTraversal(kind) {
+  if (animating || !state.courses.length) return; animating = true;
+  const g = new DS.Graph(state.courses.length); state.links.forEach(l => g.link(l.a, l.b));
+  const start = +$("#gStart").value, order = kind === "bfs" ? g.bfs(start) : g.dfs(start);
+  const name = i => state.courses[i].name; const out = $("#gOut");
+  out.className = "result"; out.textContent = "";
+  for (let i = 0; i < order.length; i++) {
+    drawGraph(order.slice(0, i + 1), order[i]);
+    out.textContent = kind.toUpperCase() + ": " + order.slice(0, i + 1).map(name).join(" → ");
+    await new Promise(r => setTimeout(r, 650));
+  }
+  drawGraph(order); out.textContent = kind.toUpperCase() + ": " + order.map(name).join(" → ") + " → END"; out.classList.add("ok");
+  animating = false;
+}
+
+/* ---------- Search & sort ---------- */
+const showRes = (el, ok, html) => { el.className = "result " + (ok ? "ok" : "bad"); el.innerHTML = html; };
+function readId(inp, out) {
+  const v = inp.value.trim();
+  if (!/^-?\d+$/.test(v)) { showRes(out, false, "Please enter a whole-number ID."); return null; }
+  return parseInt(v, 10);
+}
+function doLinear() {
+  const out = $("#linOut"), id = readId($("#linId"), out); if (id === null) return;
+  const r = DS.linearSearch(state.students, id);
+  r.index >= 0 ? showRes(out, true, `Found: ${esc(state.students[r.index].name)} | Marks: ${fmt(state.students[r.index].marks)}<span class="trail">${r.steps} comparison(s), position ${r.index + 1}</span>`)
+               : showRes(out, false, `Student not found.<span class="trail">${r.steps} comparison(s)</span>`);
+}
+function doBinary() {
+  const out = $("#binOut"), id = readId($("#binId"), out); if (id === null) return;
+  if (!state.students.length) return showRes(out, false, "No students available.");
+  const sorted = [...state.students].sort((a, b) => a.id - b.id), r = DS.binarySearch(sorted, id);
+  r.index >= 0 ? showRes(out, true, `Found: ${esc(sorted[r.index].name)} | Marks: ${fmt(sorted[r.index].marks)}<span class="trail">${r.steps} step(s). Middle IDs checked: ${r.trail.join(" → ")}</span>`)
+               : showRes(out, false, `Student not found.<span class="trail">${r.steps} step(s). Middle IDs checked: ${r.trail.join(" → ")}</span>`);
+}
+function drawBars(arr, a, b, sortedFrom) {
+  const box = $("#bars"); if (!arr.length) { box.innerHTML = emptyMsg("No students to sort."); return; }
+  const max = Math.max(...arr.map(s => s.marks), 1);
+  box.innerHTML = arr.map((s, i) => `<div class="bar ${i === a || i === b ? "cmp" : ""} ${sortedFrom && i >= sortedFrom ? "done" : ""}" style="height:${Math.max(10, s.marks / max * 100)}%"
+    title="${esc(s.name)}: ${fmt(s.marks)}"><span>${fmt(s.marks)}</span><span>${esc(s.name.split(" ")[0])}</span></div>`).join("");
+}
+async function doSort() {
+  if (animating) return; if (state.students.length < 2) return toast("Add at least 2 students to sort.", true);
+  animating = true; $("#btnSort").disabled = true;
+  const { sorted, frames } = DS.bubbleSortSteps(state.students), delay = Math.max(30, Math.min(400, 3000 / frames.length));
+  for (let i = 0; i < frames.length; i++) {
+    const f = frames[i]; drawBars(f.arr, f.a, f.b, f.sortedFrom); $("#sortInfo").textContent = `Step ${i + 1} of ${frames.length}`;
+    await new Promise(r => setTimeout(r, delay));
+  }
+  drawBars(sorted, -1, -1, 0); $("#bars").querySelectorAll(".bar").forEach(b => b.classList.add("done"));
+  $("#sortInfo").textContent = `Sorted in ${frames.length} comparisons (highest to lowest). The stored order is unchanged.`;
+  $("#btnSort").disabled = false; animating = false;
+}
+function doBst() {
+  const out = $("#bstOut"), id = readId($("#bstId"), out); if (id === null) return;
+  const { node, path } = bst.search(id);
+  renderTree(path, node ? id : null);
+  node ? showRes(out, true, `Found: ${esc(node.data.name)} | Marks: ${fmt(node.data.marks)}<span class="trail">Path: ${path.join(" → ")}</span>`)
+       : showRes(out, false, `Student not found in BST.<span class="trail">Path: ${path.join(" → ") || "(tree is empty)"}</span>`);
+}
+
+/* ---------- Events ---------- */
+const TITLES = { dashboard: "Dashboard", students: "Students", algos: "Search & Sort", lists: "Linked Lists", stackqueue: "Stack & Queue", tree: "Binary Search Tree", heap: "Heap: Top Students", graph: "Course Graph" };
+function show(view) {
+  $$(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + view));
+  $$("#nav button").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+  $("#pageTitle").textContent = TITLES[view]; $("#sidebar").classList.remove("open"); history.replaceState(null, "", "#" + view);
+}
+$("#nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.view); });
+$("#menuBtn").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
+$$(".addForm").forEach(f => f.addEventListener("submit", async e => {
+  e.preventDefault(); const d = Object.fromEntries(new FormData(f));
+  const r = await act(() => api("/api/students", "POST", { id: d.id, name: d.name, marks: d.marks }), `Added ${d.name}`);
+  if (r) f.reset();
+}));
+$("#studentRows").addEventListener("click", e => {
+  const b = e.target.closest("[data-del]"); if (!b) return;
+  if (confirm("Delete this student?")) act(() => api("/api/students/" + b.dataset.del, "DELETE"), "Student removed");
+});
+$("#btnDemo").addEventListener("click", () => act(() => api("/api/demo", "POST"), r => r.added ? `Loaded ${r.added} demo students` : "Demo students already exist"));
+$("#btnReset").addEventListener("click", () => { if (confirm("Delete ALL students and activity?")) act(() => api("/api/reset", "POST"), "All data cleared"); });
+$("#btnLin").addEventListener("click", doLinear); $("#btnBin").addEventListener("click", doBinary);
+$("#btnSort").addEventListener("click", doSort); $("#btnBst").addEventListener("click", doBst);
+[["#linId", doLinear], ["#binId", doBinary], ["#bstId", doBst]].forEach(([s, fn]) => $(s).addEventListener("keydown", e => e.key === "Enter" && fn()));
+$("#btnPop").addEventListener("click", () => act(() => api("/api/activity/undo", "POST"), r => "Popped: " + r.popped));
+$("#btnDequeue").addEventListener("click", () => act(() => api("/api/admissions/serve", "POST"), r => `Admission processed: ${r.served.name}`));
+$("#btnBfs").addEventListener("click", () => runTraversal("bfs")); $("#btnDfs").addEventListener("click", () => runTraversal("dfs"));
+
+refresh().then(() => { const v = location.hash.slice(1); if (TITLES[v]) show(v); }).catch(e => toast("Cannot reach server: " + e.message, true));
+
+</script>
+</body>
+</html>
