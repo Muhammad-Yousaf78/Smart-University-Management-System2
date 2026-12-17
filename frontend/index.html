@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart University Management System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="logo">🎓</span>
+      <div><strong>Smart University</strong><small>Data Structures Project</small></div>
+    </div>
+    <nav id="nav">
+      <button data-view="dashboard" class="active">📊 Dashboard</button>
+      <button data-view="students">👩‍🎓 Students</button>
+      <button data-view="algos">🔎 Search &amp; Sort</button>
+      <button data-view="lists">🔗 Linked Lists</button>
+      <button data-view="stackqueue">📚 Stack &amp; Queue</button>
+      <button data-view="tree">🌳 BST</button>
+      <button data-view="heap">⛰️ Heap (Top 3)</button>
+      <button data-view="graph">🕸️ Course Graph</button>
+    </nav>
+    <div class="side-foot">DSA-Project-70182262</div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <button id="menuBtn" class="icon-btn" aria-label="Menu">☰</button>
+      <h1 id="pageTitle">Dashboard</h1>
+      <div id="toast" class="toast" role="status"></div>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section class="view active" id="view-dashboard">
+      <div class="stats">
+        <div class="card stat"><span>Total students</span><b id="stTotal">0</b></div>
+        <div class="card stat"><span>Average marks</span><b id="stAvg">–</b></div>
+        <div class="card stat"><span>Top student</span><b id="stTop">–</b></div>
+        <div class="card stat"><span>Waiting admissions</span><b id="stQueue">0</b></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h2>Add a student</h2>
+          <form class="addForm" autocomplete="off">
+            <label>ID <input name="id" type="number" min="1" required placeholder="e.g. 101"></label>
+            <label>Name <input name="name" type="text" required maxlength="60" placeholder="Full name"></label>
+            <label>Marks (0-100) <input name="marks" type="number" min="0" max="100" step="0.1" required placeholder="e.g. 85.5"></label>
+            <button class="btn primary" type="submit">Add student</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Quick actions</h2>
+          <p class="muted">Every student is stored in SQLite and fed into all the data structures below.</p>
+          <div class="btn-row">
+            <button class="btn" id="btnDemo">Load demo data</button>
+            <button class="btn danger" id="btnReset">Clear all data</button>
+          </div>
+          <h3>Structures used</h3>
+          <div class="chips">
+            <span class="chip">Array</span><span class="chip">Singly LL</span><span class="chip">Doubly LL</span>
+            <span class="chip">Circular LL</span><span class="chip">Stack</span><span class="chip">Queue</span>
+            <span class="chip">BST</span><span class="chip">Max-Heap</span><span class="chip">Graph</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDENTS -->
+    <section class="view" id="view-students">
+      <div class="grid2 wide-left">
+        <div class="card">
+          <h2>Student records <small class="muted">(array, insertion order)</small></h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Name</th><th>Marks</th><th></th></tr></thead>
+              <tbody id="studentRows"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Add a student</h2>
+          <form class="addForm" autocomplete="off">
+            <label>ID <input name="id" type="number" min="1" required></label>
+            <label>Name <input name="name" type="text" required maxlength="60"></label>
+            <label>Marks (0-100) <input name="marks" type="number" min="0" max="100" step="0.1" required></label>
+            <button class="btn primary" type="submit">Add student</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEARCH & SORT -->
+    <section class="view" id="view-algos">
+      <div class="grid2">
+        <div class="card">
+          <h2>Linear search <small class="muted">O(n)</small></h2>
+          <div class="inline"><input type="number" id="linId" placeholder="Student ID"><button class="btn primary" id="btnLin">Search</button></div>
+          <div class="result" id="linOut"></div>
+        </div>
+        <div class="card">
+          <h2>Binary search <small class="muted">O(log n)</small></h2>
+          <div class="inline"><input type="number" id="binId" placeholder="Student ID"><button class="btn primary" id="btnBin">Search</button></div>
+          <p class="muted small">Works on a sorted <em>copy</em> of the array, so your original order is never changed.</p>
+          <div class="result" id="binOut"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Bubble sort by marks <small class="muted">O(n²), highest first</small></h2>
+        <div class="btn-row"><button class="btn primary" id="btnSort">▶ Animate sort</button>
+          <span class="muted" id="sortInfo"></span></div>
+        <div class="bars" id="bars"></div>
+      </div>
+    </section>
+
+    <!-- LINKED LISTS -->
+    <section class="view" id="view-lists">
+      <div class="card"><h2>Singly linked list</h2><div class="ll" id="llSingly"></div></div>
+      <div class="card"><h2>Doubly linked list <small class="muted">(forward &amp; backward traversal)</small></h2>
+        <div class="ll" id="llDoubly"></div>
+        <p class="trav"><b>Forward:</b> <span id="fwd"></span></p>
+        <p class="trav"><b>Backward:</b> <span id="bwd"></span></p>
+      </div>
+      <div class="card"><h2>Circular linked list</h2><div class="ll" id="llCircular"></div></div>
+    </section>
+
+    <!-- STACK & QUEUE -->
+    <section class="view" id="view-stackqueue">
+      <div class="grid2">
+        <div class="card">
+          <h2>Activity stack <small class="muted">LIFO</small></h2>
+          <div class="btn-row"><button class="btn" id="btnPop">Pop latest</button></div>
+          <div class="stackbox" id="stackBox"></div>
+        </div>
+        <div class="card">
+          <h2>Admission queue <small class="muted">FIFO</small></h2>
+          <div class="btn-row"><button class="btn" id="btnDequeue">Dequeue next</button></div>
+          <div class="queuebox" id="queueBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BST -->
+    <section class="view" id="view-tree">
+      <div class="card">
+        <h2>Binary search tree <small class="muted">keyed by student ID</small></h2>
+        <div class="inline"><input type="number" id="bstId" placeholder="Student ID"><button class="btn primary" id="btnBst">Search in BST</button></div>
+        <div class="result" id="bstOut"></div>
+        <div class="svgwrap"><svg id="bstSvg" role="img" aria-label="Binary search tree"></svg></div>
+        <p class="trav"><b>Inorder (ascending IDs):</b> <span id="inorderOut"></span></p>
+      </div>
+    </section>
+
+    <!-- HEAP -->
+    <section class="view" id="view-heap">
+      <div class="grid2">
+        <div class="card"><h2>Top 3 students <small class="muted">extract-max × 3</small></h2><ol class="podium" id="topList"></ol></div>
+        <div class="card"><h2>Max-heap array</h2><p class="muted small">Parent of index i is at (i-1)/2. The largest mark is always at index 0.</p><div class="heaparr" id="heapArr"></div></div>
+      </div>
+    </section>
+
+    <!-- GRAPH -->
+    <section class="view" id="view-graph">
+      <div class="card">
+        <h2>Course graph <small class="muted">undirected, related courses</small></h2>
+        <div class="inline">
+          <label class="inl">Start from <select id="gStart"></select></label>
+          <button class="btn primary" id="btnBfs">BFS</button>
+          <button class="btn primary" id="btnDfs">DFS</button>
+        </div>
+        <div class="result" id="gOut"></div>
+        <div class="svgwrap"><svg id="gSvg" viewBox="0 0 560 360" role="img" aria-label="Course graph"></svg></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="structures.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

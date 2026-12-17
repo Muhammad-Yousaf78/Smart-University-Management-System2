@@ -1,4 +1,4 @@
-# DSA-Project-70182262: Smart University Management System
+# DSA-Project: Smart University Management System
 
 A Data Structures & Algorithms project. Students, admissions and courses are managed through a
 **web front end (HTML + CSS + JavaScript)**, a small **SQLite database**, and a tiny Python backend.
