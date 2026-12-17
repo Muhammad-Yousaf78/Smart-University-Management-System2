@@ -1,5 +1,10 @@
 # DSA-Project: Smart University Management System
 
+GROUP MEMBERS:
+MUHAMMAD YOUSAF
+ABUBAKAR SAAD
+ABDUL HADI
+
 A Data Structures & Algorithms project. Students, admissions and courses are managed through a
 **web front end (HTML + CSS + JavaScript)**, a small **SQLite database**, and a tiny Python backend.
 The original **C++ console program** is included too (debugged and extended).
